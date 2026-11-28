@@ -1,0 +1,15 @@
+# Participant data is stored on OSF, never in this repository
+data/raw/*
+!data/raw/.gitkeep
+results/*
+!results/.gitkeep
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+.ipynb_checkpoints/
+
+# System files
+.DS_Store
+Thumbs.db
