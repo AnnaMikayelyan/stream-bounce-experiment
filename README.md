@@ -11,12 +11,12 @@ Principal Investigator: Tadamasa Sawada.
 
 | What | Link |
 | --- | --- |
-| Experiment (for participants) | `https://YOUR-USERNAME.github.io/stream-bounce-experiment/` |
-| Test link (results marked as test) | `https://YOUR-USERNAME.github.io/stream-bounce-experiment/?test=1` |
-| Demo and design tool (for the team) | `https://YOUR-USERNAME.github.io/stream-bounce-experiment/demo/` |
+| Experiment (for participants) | `https://annamikayelyan.github.io/stream-bounce-experiment/` |
+| Test link (results marked as test) | `https://annamikayelyan.github.io/stream-bounce-experiment/?test=1` |
+| Demo and design tool (for the team) | `https://annamikayelyan.github.io/stream-bounce-experiment/demo/` |
 | Data (OSF project, private) | `https://osf.io/XXXXX/` |
 
-Replace `YOUR-USERNAME` and `XXXXX` after the set-up (see [docs/setup-guide.md](docs/setup-guide.md)).
+Replace `XXXXX` with the OSF project ID after the set-up (see [docs/setup-guide.md](docs/setup-guide.md)).
 
 ## How it works
 
