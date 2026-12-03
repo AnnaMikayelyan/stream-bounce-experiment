@@ -102,6 +102,8 @@
   .checks label:hover { background: var(--soft); }
   .checks label:has(input:checked) { background: var(--accent-tint); border-color: #b9c7ea; }
   .checks input { width: 20px; height: 20px; margin-top: 3px; flex: none; accent-color: var(--accent); }
+  .checks label.agree { margin-top: 12px; padding: 14px 14px; border: 2px solid var(--accent); background: var(--accent-tint); color: var(--rule-bg); }
+  .checks label.agree:has(input:checked) { background: #dfe6f7; border-color: var(--accent); }
   .checks.missing label:has(input:not(:checked)) { color: var(--bad); border-color: #e9b4b4; }
   li { margin-bottom: 6px; }
 </style>
@@ -109,7 +111,6 @@
 <body>
 
 <section class="screen" id="s-consent">
-  <p class="eyebrow">RESEARCH STUDY &middot; AMERICAN UNIVERSITY OF ARMENIA</p>
   <h1>Ball tracking study</h1>
   <p>Before you start, please read this short information about the study.</p>
   <div class="consent">
@@ -140,7 +141,7 @@
     <label><input type="checkbox" name="c_senses"> I have normal or corrected vision (I am wearing my glasses or lenses if I need them) and normal hearing.</label>
     <label><input type="checkbox" name="c_setup"> I am on a laptop or desktop computer, with headphones or speakers, in a quiet place.</label>
     <label><input type="checkbox" name="c_first"> This is my first time taking part in this study.</label>
-    <label><input type="checkbox" name="c_consent"> I have read the information above and I agree to take part.</label>
+    <label class="agree"><input type="checkbox" name="c_consent"> <span><b>I have read the information above and I agree to take part.</b></span></label>
   </div>
   <div class="error" id="consent-error" role="alert"></div>
   <div class="row">
