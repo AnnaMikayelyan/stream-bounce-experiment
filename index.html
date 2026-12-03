@@ -290,6 +290,11 @@
   // Opening the page with ?test=1 marks the session as a test: its file name starts with TEST_
   // and is_test = 1, so test runs are easy to remove before the analysis.
   var is_test = /[?&]test=1\b/.test(window.location.search);
+  // ?demo=1 is a short version for presentations: 2 trials per part, no warm-ups. It is always
+  // saved as a test (is_test = 1, trial_set = 'demo'), so it never mixes with the real data.
+  var is_demo = /[?&]demo=1\b/.test(window.location.search);
+  var DEMO_TRIALS = 2;
+  if (is_demo) is_test = true;
 
   // Anonymous participant code: the date (YYMMDD) and 4 random characters, e.g. 261128-K7QM.
   // Nothing about the person goes into it. Letters and digits that look alike (0/O, 1/I) are left out.
@@ -459,12 +464,21 @@
   }
   function mainTrials() {
     var pats = mainPatterns(), targets = [];
+    if (is_demo) {
+      // one pattern for each of DEMO_TRIALS different numbers of sounds, starting ball at random
+      var ks = shuffle([1, 2, 3]).slice(0, DEMO_TRIALS);
+      return ks.map(function (k) {
+        var p = shuffle(pats.filter(function (q) { return soundCount(q) === k; }))[0];
+        return { target: TARGETS[Math.floor(Math.random() * TARGETS.length)], pattern: p, phase: 'main' };
+      });
+    }
     for (var i = 0; i < pats.length; i++) targets.push(TARGETS[i % TARGETS.length]);
     shuffle(targets);
     return shuffle(pats.map(function (p, i) { return { target: targets[i], pattern: p, phase: 'main' }; }));
   }
   // Warm-up trials: copies of different main trials, picked at random
   function warmupTrials(main) {
+    if (is_demo) return [];
     var pick = shuffle(main.slice()).slice(0, Math.min(CONFIG.warmup_trials, main.length));
     return pick.map(function (t) { return { target: t.target, pattern: t.pattern, phase: 'warmup' }; });
   }
@@ -526,7 +540,7 @@
       order_source: order_source,
       block: info.block,
       condition: info.condition,
-      trial_set: CONFIG.trial_set,
+      trial_set: is_demo ? 'demo' : CONFIG.trial_set,
       phase: tr.phase,
       trial: info.index,
       target_index: tr.target,
@@ -741,8 +755,8 @@
   // Set-up screens
   // ---------------------------------------------------------------------
   var per_trial_s = CONFIG.cue_ms / 1000 + CONFIG.fall_s + 2 + CONFIG.iti_ms / 1000 + (CONFIG.feedback_main ? CONFIG.feedback_ms / 1000 : 0);
-  var n_trials = 2 * (mainPatterns().length + CONFIG.warmup_trials);
-  $('duration-est').textContent = String(Math.max(3, Math.round(n_trials * per_trial_s / 60 + 2)));
+  var n_trials = is_demo ? 2 * DEMO_TRIALS : 2 * (mainPatterns().length + CONFIG.warmup_trials);
+  $('duration-est').textContent = is_demo ? '2' : String(Math.max(3, Math.round(n_trials * per_trial_s / 60 + 2)));
 
   $('n-trials').textContent = String(n_trials);
 
