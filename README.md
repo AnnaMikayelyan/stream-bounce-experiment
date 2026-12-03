@@ -69,6 +69,15 @@ All settings are in the `CONFIG` block near the top of the script in `index.html
 
 Download `index.html` and open it in Chrome, Edge or Firefox. Because `sheet_url` is filled in, the results are sent to the sheet, so add `?test=1` to the address (they then go to the **test** tab). To get the results file as a download instead, empty `sheet_url` in your local copy.
 
+## Demo mode for presentations
+
+To show the experiment in a talk or class, add `?demo=1` to the address:
+`https://annamikayelyan.github.io/stream-bounce-experiment/?demo=1`
+
+- Short version: 2 trials per part and no warm-up trials, so 4 trials in total (about 2 minutes).
+- Always saved as test data: the results go to the **test** tab of the sheet, with `is_test = 1` and `trial_set = demo`, so they never mix with the real data.
+- Does not affect the A/B balance: a demo gets a random part order and does not move the sheet's A-first/B-first counter.
+
 ## Analysis
 
 ```

@@ -13,7 +13,7 @@ If saving to the sheet fails, the participant can download their own CSV file, n
 | `order_source` | How the order was chosen | `sheet` (balanced by the results sheet), `random_fallback` (sheet not reached), `random` (test session, no sheet connected, or random order set), `fixed` |
 | `block` | Part number | `1` (first part) or `2` (second part) |
 | `condition` | Rule in this part | `A` = sound means bounce; `B` = sound means pass through |
-| `trial_set` | Trial set used | `14+2` |
+| `trial_set` | Trial set used | `14+2`, or `demo` for a short demo session (`?demo=1`, 2 trials per part, saved as test data) |
 | `phase` | Warm-up or main trial | `warmup` (remove before analysis) or `main` |
 | `trial` | Trial number within the part | 1–16 |
 | `target_index` | Starting position of the target ball (0 = leftmost) | `3` (moves right) or `4` (moves left) |
