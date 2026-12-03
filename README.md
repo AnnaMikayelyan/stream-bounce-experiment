@@ -14,20 +14,18 @@ Principal Investigator: Tadamasa Sawada.
 | Experiment (for participants) | `https://annamikayelyan.github.io/stream-bounce-experiment/` |
 | Test link (results marked as test) | `https://annamikayelyan.github.io/stream-bounce-experiment/?test=1` |
 | Demo and design tool (for the team) | `https://annamikayelyan.github.io/stream-bounce-experiment/demo/` |
-| Data (OSF project, private) | `https://osf.io/XXXXX/` |
-
-Replace `XXXXX` with the OSF project ID after the set-up (see [docs/setup-guide.md](docs/setup-guide.md)).
+| Results (Google Sheet, private) | Shared by the sheet's owner with the research team (see [google-sheet/README.md](google-sheet/README.md)) |
 
 ## How it works
 
 ```
-Participant's browser  ──►  GitHub Pages            ──►  DataPipe            ──►  OSF project
-(runs the experiment)       (hosts index.html)           (pipe.jspsych.org)       (one CSV file per participant)
+Participant's browser  ──►  GitHub Pages            ──►  Google Apps Script web app  ──►  Google Sheet (private)
+(runs the experiment)       (hosts index.html)           (google-sheet/Code.gs)            (tab "data"; test runs in tab "test")
 ```
 
 1. The participant opens the experiment link. GitHub Pages serves `index.html`; everything runs in their browser.
-2. At the start, DataPipe assigns the order of the two parts, alternating A-first and B-first so the orders stay balanced.
-3. At the end, the results are sent to DataPipe, which saves them as a CSV file in the private OSF project.
+2. At the start, the results sheet assigns the order of the two parts, alternating A-first and B-first so the orders stay balanced.
+3. At the end, the results are sent to the sheet's web app, which adds the participant's trial rows to the private Google Sheet.
 4. If saving fails (for example, no internet), the participant can download the file and email it.
 
 No names or personal identifiers are collected. Each participant gets a random code such as `261128-K7QM`.
@@ -38,11 +36,14 @@ No names or personal identifiers are collected. Each participant gets a random c
 stream-bounce-experiment/
 ├── index.html              The experiment (consent, sound check, 2 parts, end questions, saving)
 ├── demo/index.html         Interactive demo of the stimulus, with all design controls
+├── google-sheet/
+│   ├── Code.gs             Script inside the results Google Sheet that receives the data
+│   └── README.md           How to set up the results sheet
 ├── analysis/
 │   ├── analyse.py          Combines the CSV files and compares condition A with condition B
 │   └── requirements.txt    Python packages needed for the analysis
 ├── docs/
-│   ├── setup-guide.md      Step-by-step set-up: GitHub Pages, OSF, DataPipe
+│   ├── setup-guide.md      Step-by-step set-up: GitHub Pages, results Google Sheet
 │   ├── data-dictionary.md  What every column in the results files means
 │   └── design.md           Design of the experiment and the decisions behind it
 ├── data/raw/               Put downloaded CSV files here (never uploaded to GitHub)
@@ -62,11 +63,11 @@ Details: [docs/design.md](docs/design.md).
 
 ## Changing settings
 
-All settings are in the `CONFIG` block near the top of the script in `index.html`: fall time, sizes, warm-up trials, feedback, part order and the DataPipe experiment ID. Change settings only before data collection starts, so that every participant gets the same version.
+All settings are in the `CONFIG` block near the top of the script in `index.html`: fall time, sizes, warm-up trials, feedback, part order and the results sheet address (`sheet_url`). Change settings only before data collection starts, so that every participant gets the same version.
 
 ## Testing on your own computer
 
-Download `index.html` and open it in Chrome, Edge or Firefox. Without a DataPipe experiment ID, the results file is downloaded at the end instead of being sent to OSF.
+Download `index.html` and open it in Chrome, Edge or Firefox. Because `sheet_url` is filled in, the results are sent to the sheet, so add `?test=1` to the address (they then go to the **test** tab). To get the results file as a download instead, empty `sheet_url` in your local copy.
 
 ## Analysis
 
@@ -75,12 +76,11 @@ pip install -r analysis/requirements.txt
 python analysis/analyse.py
 ```
 
-Download the CSV files from the OSF project into `data/raw/` first. Test sessions are skipped automatically. Results tables are written to `results/`.
+First open the results Google Sheet, go to the **data** tab and choose **File > Download > Comma-separated values (.csv)**, and save the file in `data/raw/`. Test sessions are skipped automatically. Results tables are written to `results/`.
 
 ## Credits
 
 - Bounce sound from Michael Bach, *Motion-Bounce Illusion* (https://michaelbach.de/ot/aud-bounce/), used with credit.
-- Data collection with DataPipe: de Leeuw, J. R. (2024). DataPipe: Born-open data collection for online experiments. *Behavior Research Methods, 56*(3), 2499–2506.
 
 ## Contact
 

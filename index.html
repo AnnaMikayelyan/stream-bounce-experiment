@@ -244,13 +244,13 @@
     trial_set: '14+2',
     warmup_trials: 2,         // random repeats of main trials at the start of each part; marked "warmup", not analysed
     // Order of the two parts for each participant:
-    //   'balanced' : DataPipe alternates the orders exactly (A first, B first, A first, ...).
-    //                Falls back to 'random' if DataPipe is not set up or cannot be reached.
+    //   'balanced' : the results sheet alternates the orders exactly (A first, B first, A first, ...).
+    //                Falls back to 'random' if the sheet is not connected or cannot be reached.
     //   'random', 'AB' or 'BA'
     condition_order: 'balanced',
-    // DataPipe (pipe.jspsych.org) saves each participant's results as a CSV file in the OSF project.
-    // Paste the experiment ID from the DataPipe dashboard here. Leave it empty to download the file instead.
-    datapipe_experiment_id: '',
+    // Web app address of the private Google Sheet that stores the results (see google-sheet/README.md).
+    // It ends in /exec. Leave it empty to download the results file instead.
+    sheet_url: 'https://script.google.com/macros/s/AKfycbxT7qq0YgN5ppAW6zY2R_45dXOKE9HnpumDZpReM_QxheYdL7cS8fDauBUriDe0fffh/exec',
     tell_rule: true,          // tell participants what the sound means in each part
     feedback_ms: 1400,        // how long feedback stays on screen (only if feedback is on)
     feedback_main: true,      // show the correct answer after each trial
@@ -289,7 +289,6 @@
   // Opening the page with ?test=1 marks the session as a test: its file name starts with TEST_
   // and is_test = 1, so test runs are easy to remove before the analysis.
   var is_test = /[?&]test=1\b/.test(window.location.search);
-  var DATAPIPE = 'https://pipe.jspsych.org/api/';
 
   // Anonymous participant code: the date (YYMMDD) and 4 random characters, e.g. 261128-K7QM.
   // Nothing about the person goes into it. Letters and digits that look alike (0/O, 1/I) are left out.
@@ -642,10 +641,14 @@
       user_agent: navigator.userAgent
     };
   };
+  // Every trial row together with the session information
+  function allRows() {
+    var extra = SESSION_FIELDS();
+    return rows.map(function (r) { var o = {}; for (var k in r) o[k] = r[k]; for (k in extra) o[k] = extra[k]; return o; });
+  }
   function toCSV() {
     if (!rows.length) return '';
-    var extra = SESSION_FIELDS();
-    var all = rows.map(function (r) { var o = {}; for (var k in r) o[k] = r[k]; for (k in extra) o[k] = extra[k]; return o; });
+    var all = allRows();
     var cols = Object.keys(all[0]);
     var esc = function (v) { v = String(v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
     return [cols.join(',')].concat(all.map(function (o) { return cols.map(function (c) { return esc(o[c]); }).join(','); })).join('\n');
@@ -659,41 +662,50 @@
     document.body.appendChild(a); a.click(); a.remove();
   }
 
-  // POST to DataPipe with a time limit
-  function postJSON(endpoint, body, timeout_ms) {
+  // Talks to the Google Sheet web app with a time limit. Sent as plain text so the browser
+  // does not need an extra permission check (the web app reads it as JSON).
+  function callSheet(method, query, body, timeout_ms) {
     var ctrl = window.AbortController ? new AbortController() : null;
     var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, timeout_ms) : null;
-    return fetch(DATAPIPE + endpoint + '/', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', Accept: '*/*' },
-      body: JSON.stringify(body),
-      signal: ctrl ? ctrl.signal : undefined
-    }).then(function (res) {
+    var opts = { method: method, redirect: 'follow', signal: ctrl ? ctrl.signal : undefined };
+    if (body) { opts.headers = { 'Content-Type': 'text/plain;charset=utf-8' }; opts.body = JSON.stringify(body); }
+    return fetch(CONFIG.sheet_url + query, opts).then(function (res) {
       if (timer) clearTimeout(timer);
-      if (!res.ok) throw new Error('DataPipe answered ' + res.status);
-      return res.json().catch(function () { return {}; });
+      if (!res.ok) throw new Error('The results sheet answered ' + res.status);
+      return res.json();
+    }).then(function (d) {
+      if (!d || d.ok !== true) throw new Error('The results sheet refused the data: ' + (d && d.error));
+      return d;
     });
   }
 
-  // Sends the results to DataPipe, trying up to 3 times
-  function sendToDataPipe(attempt) {
-    return postJSON('data', { experimentID: CONFIG.datapipe_experiment_id, filename: fileName(), data: toCSV() }, 15000)
+  // Sends the results to the sheet, trying up to 3 times (the sheet ignores a second copy)
+  function sendToSheet(attempt) {
+    var all = allRows();
+    var cols = Object.keys(all[0]);
+    var body = {
+      participant_code: participant,
+      is_test: is_test ? 1 : 0,
+      columns: cols,
+      rows: all.map(function (o) { return cols.map(function (c) { return o[c]; }); })
+    };
+    return callSheet('POST', '', body, 20000)
       .catch(function (err) {
         if (attempt >= 3) throw err;
-        return new Promise(function (r) { setTimeout(r, 1500 * attempt); }).then(function () { return sendToDataPipe(attempt + 1); });
+        return new Promise(function (r) { setTimeout(r, 1500 * attempt); }).then(function () { return sendToSheet(attempt + 1); });
       });
   }
 
-  // The order of the two parts. 'balanced' asks DataPipe for the next of 2 conditions (0 = A first, 1 = B first).
+  // The order of the two parts. 'balanced' asks the sheet for the next of 2 orders (0 = A first, 1 = B first).
   function assignOrder() {
     var random = function (src) { return { order: Math.random() < 0.5 ? ['A', 'B'] : ['B', 'A'], source: src }; };
     if (CONFIG.condition_order === 'AB') return Promise.resolve({ order: ['A', 'B'], source: 'fixed' });
     if (CONFIG.condition_order === 'BA') return Promise.resolve({ order: ['B', 'A'], source: 'fixed' });
-    if (CONFIG.condition_order !== 'balanced' || !CONFIG.datapipe_experiment_id || is_test) return Promise.resolve(random('random'));
-    return postJSON('condition', { experimentID: CONFIG.datapipe_experiment_id }, 6000)
+    if (CONFIG.condition_order !== 'balanced' || !CONFIG.sheet_url || is_test) return Promise.resolve(random('random'));
+    return callSheet('GET', '?action=condition', null, 8000)
       .then(function (d) {
         if (d.condition !== 0 && d.condition !== 1) throw new Error('no condition');
-        return { order: d.condition === 0 ? ['A', 'B'] : ['B', 'A'], source: 'datapipe' };
+        return { order: d.condition === 0 ? ['A', 'B'] : ['B', 'A'], source: 'sheet' };
       })
       .catch(function () { return random('random_fallback'); });
   }
@@ -704,15 +716,15 @@
     if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(function () {});
     $('code-out').textContent = participant;
     show('s-end');
-    if (!CONFIG.datapipe_experiment_id) {
-      // Not connected to DataPipe (for example when testing on your own computer): download the file
+    if (!CONFIG.sheet_url) {
+      // Not connected to the results sheet (for example when testing on your own computer): download the file
       window.removeEventListener('beforeunload', warnLeave);
       $('save-status').textContent = 'You have finished the study. Your results file has been downloaded.';
       $('save-fallback').hidden = false;
       download();
       return;
     }
-    sendToDataPipe(1).then(function () {
+    sendToSheet(1).then(function () {
       window.removeEventListener('beforeunload', warnLeave);
       $('save-status').textContent = 'Your results have been saved. You can close this page now.';
     }).catch(function () {

@@ -1,6 +1,8 @@
 # Data dictionary
 
-Each participant produces one CSV file named after their anonymous code (for example `261128-K7QM.csv`; test sessions start with `TEST_`). Each row is one trial: 32 rows per participant (2 parts × (2 warm-up + 14 main trials)). Columns from `session_start` onwards are the same in every row of a file.
+The results are stored in the private results Google Sheet: real sessions in the **data** tab, test sessions (`?test=1`) in the **test** tab. Downloading the **data** tab as CSV gives one file with all participants. Each row is one trial: 32 rows per participant (2 parts × (2 warm-up + 14 main trials)). Columns from `session_start` onwards are the same in every row of one participant.
+
+If saving to the sheet fails, the participant can download their own CSV file, named after their anonymous code (for example `261128-K7QM.csv`; test sessions start with `TEST_`). It has the same columns.
 
 ## Trial columns
 
@@ -8,7 +10,7 @@ Each participant produces one CSV file named after their anonymous code (for exa
 | --- | --- | --- |
 | `participant_code` | Anonymous code: date (YYMMDD) + 4 random characters | e.g. `261128-K7QM` |
 | `condition_order` | Order of the two parts for this participant | `AB` or `BA` |
-| `order_source` | How the order was chosen | `datapipe` (balanced), `random_fallback` (DataPipe not reached), `random` (test or offline), `fixed` |
+| `order_source` | How the order was chosen | `sheet` (balanced by the results sheet), `random_fallback` (sheet not reached), `random` (test session, no sheet connected, or random order set), `fixed` |
 | `block` | Part number | `1` (first part) or `2` (second part) |
 | `condition` | Rule in this part | `A` = sound means bounce; `B` = sound means pass through |
 | `trial_set` | Trial set used | `14+2` |
@@ -50,6 +52,6 @@ Each participant produces one CSV file named after their anonymous code (for exa
 
 ## Notes for the analysis
 
-- Remove `phase = warmup` rows and test sessions (`is_test = 1` or file names starting with `TEST_`). `analysis/analyse.py` does both.
+- Remove `phase = warmup` rows and test sessions (`is_test = 1`, the **test** tab of the sheet, or file names starting with `TEST_`). `analysis/analyse.py` does both.
 - Check `tech_problems`, `followed_rule` and `frames_slow` before deciding on exclusions; decide the rules before looking at the results.
 - Chance level is about 1/8 for a random click, but can be higher for a participant using a strategy, because some sound patterns share a landing position.

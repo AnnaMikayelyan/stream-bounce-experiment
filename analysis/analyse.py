@@ -5,7 +5,9 @@ Usage (from the repository folder):
     pip install -r analysis/requirements.txt
     python analysis/analyse.py
 
-Put the participants' CSV files (downloaded from the OSF project) in data/raw/ first.
+Put the results in data/raw/ first: open the results Google Sheet, go to the "data" tab and
+choose File > Download > Comma-separated values (.csv). That one file holds every participant.
+Files that participants downloaded and emailed (when saving failed) can go there too.
 The script:
   1. reads every CSV in data/raw/ and skips test sessions (TEST_ files or is_test = 1),
   2. removes the warm-up trials,

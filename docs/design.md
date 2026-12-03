@@ -19,7 +19,7 @@ How much does a short sound at the moment two moving balls overlap change whethe
 | A | Sound → the balls bounce off each other; no sound → they pass through |
 | B | Sound → the balls pass through each other; no sound → they bounce off |
 
-The displays are identical in both parts; only the rule, and therefore the correct answer, differs. Every participant does both parts. The order is balanced across participants with DataPipe's condition assignment (falls back to random if DataPipe cannot be reached).
+The displays are identical in both parts; only the rule, and therefore the correct answer, differs. Every participant does both parts. The order is balanced across participants by the results Google Sheet, which alternates A-first and B-first for each new participant (falls back to random if the sheet cannot be reached).
 
 ## Trials
 
@@ -43,6 +43,7 @@ The displays are identical in both parts; only the rule, and therefore the corre
 | 28 Nov 2026 | Both parts for every participant, in varying order; 14 + 2 trials per part; no participant ID or name; consent and eligibility as checkboxes on the first page; no gender question; age 18–30, university students. |
 | 28 Nov 2026 | Fall time 4.2 s (a faster 2.1 s was tried and judged too fast); correct answer shown after each trial. |
 | 28 Nov 2026 | Hosting on GitHub Pages; results saved to OSF through DataPipe. |
+| 3 Dec 2026 | Results saved to a private Google Sheet through a Google Apps Script web app instead of DataPipe and OSF; the sheet also balances the order of the parts. |
 
 ## Open points
 
@@ -53,4 +54,3 @@ The displays are identical in both parts; only the rule, and therefore the corre
 
 - Sekuler, R., Sekuler, A. B., & Lau, R. (1997). Sound alters visual motion perception. *Nature, 385*, 308.
 - Grassi, M., & Casco, C. (2009). Audiovisual bounce-inducing effect: Attention alone does not explain why the discs are bouncing. *Journal of Experimental Psychology: Human Perception and Performance, 35*(1), 235–243.
-- de Leeuw, J. R. (2024). DataPipe: Born-open data collection for online experiments. *Behavior Research Methods, 56*(3), 2499–2506.
