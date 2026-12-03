@@ -1,4 +1,4 @@
-# Participant data is stored on OSF, never in this repository
+# Participant data is stored in the private Google Sheet, never in this repository
 data/raw/*
 !data/raw/.gitkeep
 results/*

@@ -33,7 +33,7 @@ TEXT_COLUMNS = {"sound_pattern": str, "participant_code": str, "condition_order"
 def load_sessions(folder: Path) -> pd.DataFrame:
     files = sorted(p for p in folder.glob("*.csv") if not p.name.startswith("TEST_"))
     if not files:
-        sys.exit(f"No CSV files found in {folder}. Download them from OSF first.")
+        sys.exit(f"No CSV files found in {folder}. Download the sheet's data tab as CSV into data/raw/ first.")
     frames = []
     for f in files:
         df = pd.read_csv(f, dtype=TEXT_COLUMNS)
