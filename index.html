@@ -236,6 +236,16 @@
     fall_s: 4.2,              // time from start to floor in seconds
     cue_ms: 1000,             // arrow and dots shown still before the motion starts
     iti_ms: 600,              // blank pause between trials
+    // Position of the picture inside the display, drawn at random for every trial (layout units).
+    // The totals stay fixed (left + right = 20, top + bottom = 38), so the display size and the
+    // ball size never change; only the picture moves. Both values are drawn uniformly from the range.
+    //   margin_lx_range : left margin; the right margin is 20 - left
+    //   margin_top_range: top margin; the bottom margin is 38 - top
+    // Setting both to a single value, [10, 10] and [16, 16], turns the randomization off
+    // and gives the old fixed layout.
+    // Top margin below 14 can cut off the arrow above the balls on small screens (about 1024 x 600).
+    margin_lx_range: [5, 15],
+    margin_top_range: [14, 18],
     // Trial set of each part (the target passes 4 crossings; a sound pattern says which of them have a sound):
     //   '14+2' : sound at 1, 2 or 3 of the 4 crossings: 4C1 + 4C2 + 4C3 = 4 + 6 + 4 = 14 patterns, each once.
     //            The trivial cases (no sound, sound at all 4 crossings) are left out.
@@ -274,7 +284,15 @@
   var T = function (k) { return 2 * k / (2 * half + 1); };      // time of the k-th crossing row
   var TARGETS = [half - 1, half];                               // index 3 moves right, index 4 moves left
   var NUM_CROSS = half;                                         // crossings the target passes
-  var MARGIN_X = 10, TOP_MARGIN = 16, BOTTOM_MARGIN = 22, FALL_RATIO = 73 / (160 / 7);
+  var MARGIN_SUM_X = 20, MARGIN_SUM_Y = 38, FALL_RATIO = 73 / (160 / 7);
+  // Margins of the current trial; newMargins() draws them at the start of every trial
+  var MARGIN_LX = 10, MARGIN_RX = MARGIN_SUM_X - MARGIN_LX;
+  var TOP_MARGIN = 16, BOTTOM_MARGIN = MARGIN_SUM_Y - TOP_MARGIN;
+  function uniform(range) { return range[0] + Math.random() * (range[1] - range[0]); }
+  function newMargins() {
+    MARGIN_LX = uniform(CONFIG.margin_lx_range); MARGIN_RX = MARGIN_SUM_X - MARGIN_LX;
+    TOP_MARGIN = uniform(CONFIG.margin_top_range); BOTTOM_MARGIN = MARGIN_SUM_Y - TOP_MARGIN;
+  }
   var px_per_unit = 96 / 25.4;   // pixels per layout unit, recomputed to fit the screen
 
   // Recorded bounce sound: 220 ms clip from Michael Bach's Motion-Bounce Illusion demo
@@ -346,8 +364,9 @@
   // ---------------------------------------------------------------------
   // Drawing
   // ---------------------------------------------------------------------
-  function stageW() { return 2 * MARGIN_X + (N - 1) * CONFIG.dot_gap; }
-  function stageH() { return TOP_MARGIN + FALL_RATIO * CONFIG.dot_gap + BOTTOM_MARGIN; }
+  // The size uses the fixed totals, so it does not change when the margins are randomized
+  function stageW() { return MARGIN_SUM_X + (N - 1) * CONFIG.dot_gap; }
+  function stageH() { return MARGIN_SUM_Y + FALL_RATIO * CONFIG.dot_gap; }
   // Scale the display to the largest size that fits the window, keeping its proportions.
   // 110 px are kept free below it for the message and progress line.
   function applySize() {
@@ -360,16 +379,18 @@
 
   function geom() {
     var r = cv.getBoundingClientRect(), w = r.width, h = r.height;
-    var g = { w: w, h: h, rad: CONFIG.dot_size / 2 * px_per_unit, mg: MARGIN_X * px_per_unit };
+    var g = { w: w, h: h, rad: CONFIG.dot_size / 2 * px_per_unit };
+    g.mgL = MARGIN_LX * px_per_unit;   // the current trial's margins (see newMargins)
+    g.mgR = MARGIN_RX * px_per_unit;
     g.topY = TOP_MARGIN * px_per_unit;
     g.floorY = h - BOTTOM_MARGIN * px_per_unit;
     g.landY = g.floorY - g.rad;
-    g.step = (w - 2 * g.mg) / (N - 1);
+    g.step = (w - g.mgL - g.mgR) / (N - 1);
     g.respY = g.floorY + 9 * px_per_unit;
     g.respR = Math.max(4 * px_per_unit, 14);
     return g;
   }
-  function X0(g, i) { return g.mg + i * g.step; }
+  function X0(g, i) { return g.mgL + i * g.step; }
   function Xend(g, i) { return i < half ? X0(g, i) + g.step * D : X0(g, i) - g.step * D; }
   function X(g, i, t) { return X0(g, i) + (Xend(g, i) - X0(g, i)) * t; }
   function Y(g, t) { return g.topY + (g.landY - g.topY) * t; }
@@ -489,7 +510,9 @@
   var trial = null;
 
   function runTrial(tr, info, done) {
-    trial = { tr: tr, info: info, done: done, phase: 'cue', hover: null, scheduled: [], frames: [] };
+    newMargins();   // new position of the picture; kept for the whole trial (cue, motion, response, feedback)
+    trial = { tr: tr, info: info, done: done, phase: 'cue', hover: null, scheduled: [], frames: [],
+              margin_lx: MARGIN_LX, margin_top: TOP_MARGIN };
     $('trial-msg').textContent = '';
     $('trial-msg').className = '';
     $('trial-progress').textContent = info.label;
@@ -544,6 +567,8 @@
       phase: tr.phase,
       trial: info.index,
       target_index: tr.target,
+      margin_lx: trial.margin_lx.toFixed(2),
+      margin_top: trial.margin_top.toFixed(2),
       target_direction: tr.target < half ? 'right' : 'left',
       sound_pattern: tr.pattern.join(''),
       n_sounds: soundCount(tr.pattern),

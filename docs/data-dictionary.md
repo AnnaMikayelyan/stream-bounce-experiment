@@ -17,6 +17,8 @@ If saving to the sheet fails, the participant can download their own CSV file, n
 | `phase` | Warm-up or main trial | `warmup` (remove before analysis) or `main` |
 | `trial` | Trial number within the part | 1–16 |
 | `target_index` | Starting position of the target ball (0 = leftmost) | `3` (moves right) or `4` (moves left) |
+| `margin_lx` | Left margin of the picture in this trial (layout units; the right margin is 20 minus this), rounded to 2 decimals | 5–15 |
+| `margin_top` | Top margin of the picture in this trial (layout units; the bottom margin is 38 minus this), rounded to 2 decimals | 14–18 |
 | `target_direction` | Direction the target starts moving | `right` or `left` |
 | `sound_pattern` | Sound at each of the target's 4 crossings, in order (1 = sound) | e.g. `0110`; read as text to keep leading zeros |
 | `n_sounds` | Number of sounds in the trial | 1, 2 or 3 |

@@ -10,6 +10,7 @@ How much does a short sound at the moment two moving balls overlap change whethe
 - An arrow marks the target: one of the two middle balls (index 3 moves right, index 4 moves left), chosen at random and balanced within each part.
 - The target passes 4 crossings. At each crossing a short bounce sound may play, timed to the moment of overlap.
 - Fall time: 4.2 s. The display scales to fill the participant's screen, keeping its proportions.
+- The position of the display is varied at random from trial to trial (left margin 5–15 and top margin 14–18 layout units, with fixed totals), so that participants cannot use fixed screen locations to judge or remember where the target landed.
 - Landing positions are numbered 1–8 from the left; the participant clicks one (or presses 1–8).
 
 ## Conditions (within participants)
@@ -44,10 +45,11 @@ The displays are identical in both parts; only the rule, and therefore the corre
 | 28 Nov 2026 | Fall time 4.2 s (a faster 2.1 s was tried and judged too fast); correct answer shown after each trial. |
 | 28 Nov 2026 | Hosting on GitHub Pages; results saved to OSF through DataPipe. |
 | 3 Dec 2026 | Results saved to a private Google Sheet through a Google Apps Script web app instead of DataPipe and OSF; the sheet also balances the order of the parts. |
+| 8 Dec 2026 | Position of the picture randomized on every trial, including warm-up and demo trials (MARGIN_LX + MARGIN_RX = 20, TOP_MARGIN + BOTTOM_MARGIN = 38; left margin 5–15, top margin 14–18, range to be confirmed); `margin_lx` and `margin_top` saved with each trial. |
 
 ## Open points
 
-- Randomize the position of the whole picture slightly (MARGIN_LX + MARGIN_RX = 20, TOP_MARGIN + BOTTOM_MARGIN = 38); range to be confirmed.
+- Confirm the range of the position randomization with the professor.
 - Replace the recorded sound with the original file from Bach's demo.
 
 ## References
